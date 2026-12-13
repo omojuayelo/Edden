@@ -10,7 +10,7 @@ The product name in the app is **EDDEN // D2S P.1.0**. The splash uses the motto
 
 ## Problem and research grounding
 
-Zac’s September 2026 Pioneer Academics paper frames the Nigeria problem this build is meant to screen: large data-centre plans are arriving faster than public power, water, and filing systems can absorb them. P.1.0 turns that framing into a rules-based pre-construction check. It does not claim to have solved the underlying infrastructure gap.
+Enoch Oluwafemi Iwala’s September 2026 Pioneer Academics paper frames the Nigeria problem this build is meant to screen: large data-centre plans are arriving faster than public power, water, and filing systems can absorb them. P.1.0 turns that framing into a rules-based pre-construction check. It does not claim to have solved the underlying infrastructure gap.
 
 Context the product is built around:
 
