@@ -9,6 +9,7 @@ import {
   Radar,
   ShieldAlert,
 } from "lucide-react";
+import Image from "next/image";
 import MapCanvas, { type MapCanvasHandle } from "@/components/MapCanvas";
 import SourcesModal from "@/components/SourcesModal";
 import {
@@ -103,6 +104,7 @@ export default function Platform() {
     setWeatherError(null);
     setWeatherLoading(true);
     setStep(2);
+    setPointer({ lat: next.lat, lng: next.lng });
     mapRef.current?.setPin(next.lng, next.lat);
     mapRef.current?.clearOverlays();
     mapRef.current?.flyToSite(next.lng, next.lat);
@@ -292,9 +294,22 @@ export default function Platform() {
       <div className="reticle" aria-hidden="true" />
 
       <header className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start justify-between p-4">
-        <div className="glass-panel pointer-events-auto px-4 py-2">
-          <p className="font-mono text-xs tracking-[0.22em] text-cyan-100">EDDEN // D2S P.1.0</p>
-          <p className="mt-1 font-mono text-[11px] text-slate-300">{formatCoord(pointer.lat, pointer.lng)}</p>
+        <div className="glass-panel pointer-events-auto flex items-center gap-2.5 px-3 py-2">
+          <Image
+            src="/edden-logo.png"
+            alt="Edden"
+            width={945}
+            height={647}
+            unoptimized
+            priority
+            className="h-9 w-auto shrink-0 bg-transparent"
+          />
+          <div>
+            <p className="font-mono text-xs tracking-[0.18em] text-cyan-100">D2S P.1.0</p>
+            <p className="mt-1 font-mono text-[11px] text-slate-300" data-hud-coords>
+              {formatCoord(pointer.lat, pointer.lng)}
+            </p>
+          </div>
         </div>
         <button
           type="button"
@@ -307,7 +322,7 @@ export default function Platform() {
 
       <aside className="absolute top-24 left-4 z-20 w-[min(92vw,380px)] max-xl:right-4 max-xl:w-auto">
         <div className={`glass-panel flex flex-col overflow-hidden ${step === 4 ? "max-h-[min(42vh,calc(100vh-24rem))] max-xl:max-h-[28vh]" : "max-h-[calc(100vh-8rem)] max-xl:max-h-[34vh]"}`}>
-          <div className="min-h-0 flex-1 overflow-y-auto p-4">
+          <div className="hud-scroll min-h-0 flex-1 overflow-y-auto p-4">
           <p className="font-mono text-[11px] tracking-[0.18em] text-slate-400">STEP {step} / 4</p>
           {step === 1 && (
             <div className="mt-2 space-y-3">
@@ -434,7 +449,7 @@ export default function Platform() {
                   onClick={() => runAssessment()}
                   className="w-full rounded-lg bg-cyan-300/90 px-3 py-2 text-sm font-medium text-slate-950 disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  Run Assessment
+                  {step === 4 && result ? "Re-run Assessment" : "Run Assessment"}
                 </button>
               )}
               <button
@@ -449,6 +464,7 @@ export default function Platform() {
                   setAutoScores(null);
                   mapRef.current?.clearPin();
                   mapRef.current?.clearOverlays();
+                  setPointer({ lat: 9.2, lng: 8.2 });
                   mapRef.current?.flyHome();
                 }}
                 className="w-full rounded-lg border border-white/10 px-3 py-2 text-sm text-slate-200"
@@ -462,7 +478,7 @@ export default function Platform() {
 
       {step >= 2 && params && site && (
         <aside className="absolute top-24 right-4 z-20 w-[min(92vw,400px)] max-xl:top-[calc(34vh+7.5rem)] max-xl:left-4 max-xl:right-4 max-xl:w-auto">
-          <div className={`glass-panel overflow-y-auto p-4 ${step === 4 ? "max-h-[min(42vh,calc(100vh-24rem))] max-xl:max-h-[22vh]" : "max-h-[calc(100vh-8rem)] max-xl:max-h-[calc(100vh-34vh-8.5rem)]"}`}>
+          <div className={`glass-panel hud-scroll overflow-y-auto p-4 ${step === 4 ? "max-h-[min(42vh,calc(100vh-24rem))] max-xl:max-h-[22vh]" : "max-h-[calc(100vh-8rem)] max-xl:max-h-[calc(100vh-34vh-8.5rem)]"}`}>
             <p className="font-mono text-[11px] tracking-[0.18em] text-slate-400">FACILITY PARAMETERS</p>
             <div className="mt-3 space-y-3">
               <label className="block text-xs text-slate-300">
@@ -629,18 +645,80 @@ export default function Platform() {
       )}
 
       {step === 4 && result && site && params && (
-        <section className="absolute bottom-4 left-1/2 z-30 w-[min(32rem,calc(100vw-2rem))] -translate-x-1/2 xl:w-[min(32rem,calc(100vw-52rem))]">
-          <div className="glass-panel max-h-[22rem] overflow-y-auto p-4">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <p className="font-mono text-[11px] tracking-[0.18em] text-slate-400">THRESHOLD GATE</p>
-                <h2 className="mt-1 text-lg">
-                  {result.cleared ? "Cleared for Next Step" : "Below Right-to-Build Threshold"}
-                </h2>
-                <p className="font-mono text-sm text-cyan-100">Score {result.rightToBuildScore}/100</p>
-                {redesignPreview && (
-                  <p className="mt-1 text-xs text-amber-200">Green redesign preview is live on the score and map.</p>
+        <section
+          data-threshold-gate
+          className="absolute bottom-[5.5rem] left-1/2 z-30 flex max-h-[min(22rem,calc(100vh-12rem))] w-[min(34rem,calc(100vw-2rem))] -translate-x-1/2 flex-col overflow-hidden xl:w-[min(36rem,calc(100vw-52rem))] max-xl:max-h-[min(14.5rem,calc(100vh-21.25rem))] max-sm:bottom-[6.5rem] max-sm:max-h-[min(20rem,calc(100vh-28rem))]"
+        >
+          <div className="glass-panel flex min-h-0 flex-1 flex-col overflow-hidden">
+            <div className="shrink-0 p-3 pb-2 max-xl:p-2 max-xl:pb-2">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <p className="font-mono text-[11px] tracking-[0.18em] text-slate-400">THRESHOLD GATE</p>
+                  <h2 className="mt-1 text-lg leading-tight max-xl:mt-0.5 max-xl:text-base">
+                    {result.cleared ? "Cleared for Next Step" : "Below Right-to-Build Threshold"}
+                  </h2>
+                  <p className="font-mono text-sm text-cyan-100">Score {result.rightToBuildScore}/100</p>
+                  {redesignPreview && (
+                    <p className="mt-1 text-xs text-amber-200">Green redesign preview is live on the score and map.</p>
+                  )}
+                </div>
+                {result.cleared ? <CheckCircle2 className="text-emerald-300" /> : <ShieldAlert className="text-amber-300" />}
+              </div>
+              <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4 max-xl:mt-2 max-xl:gap-1.5">
+                <div className="rounded-lg border border-white/10 px-2 py-1.5">
+                  <p className="text-[10px] text-slate-400">Daily water draw</p>
+                  <p className="font-mono text-xs">{formatLitres(result.dailyWaterL)}</p>
+                </div>
+                <div className="rounded-lg border border-white/10 px-2 py-1.5">
+                  <p className="text-[10px] text-slate-400">Nigerian households</p>
+                  <p className="font-mono text-xs">{result.equivalentHouseholds.toLocaleString("en-NG")}</p>
+                </div>
+                <div className="rounded-lg border border-white/10 px-2 py-1.5">
+                  <p className="text-[10px] text-slate-400">Annual CO2</p>
+                  <p className="font-mono text-xs">{result.annualCo2Tonnes.toLocaleString("en-NG")} t</p>
+                </div>
+                <div className="rounded-lg border border-white/10 px-2 py-1.5">
+                  <p className="text-[10px] text-slate-400">Share of 4,274 MW grid</p>
+                  <p className="font-mono text-xs">
+                    {result.gridShareOfBaselinePct === null
+                      ? "n/a"
+                      : `${result.gridShareOfBaselinePct.toFixed(2)}%`}
+                  </p>
+                </div>
+              </div>
+              <div data-gate-actions className="mt-3 flex flex-wrap gap-2 max-xl:mt-2 max-xl:gap-1.5">
+                {!result.cleared && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      mapRef.current?.cancelPendingClick();
+                      previewGreen();
+                    }}
+                    className="rounded-lg bg-cyan-300 px-3 py-2 text-sm font-medium text-slate-950 max-xl:px-2.5 max-xl:py-1.5 max-xl:text-xs"
+                  >
+                    Preview Green Redesign
+                  </button>
                 )}
+                {!result.cleared && (
+                  <button
+                    type="button"
+                    onClick={() => setHandoffOpen((open) => !open)}
+                    className="rounded-lg border border-white/15 px-3 py-2 text-sm max-xl:px-2.5 max-xl:py-1.5 max-xl:text-xs"
+                  >
+                    Request Edden Consultancy & Field Review
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={exportBrief}
+                  className={`rounded-lg px-3 py-2 text-sm max-xl:px-2.5 max-xl:py-1.5 max-xl:text-xs ${
+                    result.cleared
+                      ? "bg-emerald-300 font-medium text-slate-950"
+                      : "border border-white/15"
+                  }`}
+                >
+                  Export Feasibility Brief
+                </button>
                 {redesignPreview && paramsBeforePreview && (
                   <button
                     type="button"
@@ -648,123 +726,90 @@ export default function Platform() {
                       mapRef.current?.cancelPendingClick();
                       restoreParams();
                     }}
-                    className="mt-2 rounded-lg border border-white/15 px-3 py-2 text-sm"
+                    className="rounded-lg border border-white/15 px-3 py-2 text-sm max-xl:px-2.5 max-xl:py-1.5 max-xl:text-xs"
                   >
                     Restore previous parameters
                   </button>
                 )}
               </div>
-              {result.cleared ? <CheckCircle2 className="text-emerald-300" /> : <ShieldAlert className="text-amber-300" />}
             </div>
-            {result.cleared ? (
-              <div className="mt-3 space-y-2">
-                <p className="text-xs text-slate-300">
-                  {site.country === "Nigeria"
-                    ? "Next step unlocked: Green AI screening analogue and EIA / LASWARCO pre-filing checklist."
-                    : site.kind === "benchmark"
-                      ? "Next step unlocked: South African benchmark disclosure checklist. Nigerian filing steps are not applied."
-                      : site.country === "South Africa"
-                        ? "Next step unlocked: South African disclosure checklist. Nigerian filing steps are not applied, and this pin is not the Cape Town benchmark."
-                        : "Next step unlocked: local disclosure checklist. Nigerian and South African filing steps are not applied to this pin."}
-                </p>
-                <ul className="list-disc space-y-1 pl-4 text-xs text-slate-300">
-                  {site.country === "Nigeria" ? (
-                    <>
-                      <li>File EIA notification under the EIA Act before construction.</li>
-                      <li>If the pin is in Lagos and water is abstracted, open a LASWARCO / EMPL 2017 pre-filing pack.</li>
-                      <li>If on-site generation exceeds 1 MW, prepare the Electricity Act s. 63 and NERC captive-power path.</li>
-                    </>
-                  ) : site.kind === "benchmark" ? (
-                    <>
-                      <li>Treat the SAHRC 2026 data-centre inquiry as the rights-risk precedent for this benchmark.</li>
-                      <li>Disclose water, power, cooling, and emissions figures before any municipal approval step.</li>
-                    </>
-                  ) : site.country === "South Africa" ? (
-                    <>
-                      <li>Confirm the local South African environmental and municipal rules for this pin.</li>
-                      <li>Do not treat the Cape Town benchmark checklist as the filing path for a different South African coordinate.</li>
-                    </>
-                  ) : (
-                    <>
-                      <li>Confirm the host country’s environmental and generation rules before any filing.</li>
-                      <li>Do not treat Nigerian EIA, LASWARCO, or Electricity Act steps as the local checklist.</li>
-                    </>
-                  )}
-                  <li>Keep a written water, power, cooling, and emissions disclosure for community review.</li>
-                </ul>
-                <button
-                  type="button"
-                  onClick={exportBrief}
-                  className="rounded-lg bg-emerald-300 px-3 py-2 text-sm font-medium text-slate-950"
-                >
-                  Export Feasibility Brief
-                </button>
-              </div>
-            ) : (
-              <div className="mt-3 flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    mapRef.current?.cancelPendingClick();
-                    previewGreen();
-                  }}
-                  className="rounded-lg bg-cyan-300 px-3 py-2 text-sm font-medium text-slate-950"
-                >
-                  Preview Green Redesign
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setHandoffOpen((open) => !open)}
-                  className="rounded-lg border border-white/15 px-3 py-2 text-sm"
-                >
-                  Request Edden Consultancy & Field Review
-                </button>
-                <button
-                  type="button"
-                  onClick={exportBrief}
-                  className="rounded-lg border border-white/15 px-3 py-2 text-sm"
-                >
-                  Export Feasibility Brief
-                </button>
-              </div>
-            )}
-            <ul className="mt-3 max-h-24 space-y-1 overflow-y-auto text-xs leading-5 text-slate-300">
-              {result.reasons
-                .filter((reason) => (result.cleared ? reason.delta >= 0 : reason.delta < 0))
-                .slice(0, 8)
-                .map((reason) => (
-                  <li key={reason.id}>
-                    {reason.delta} · {reason.label}
-                  </li>
-                ))}
-            </ul>
-            {handoffOpen && (
-              <div className="mt-3 rounded-lg border border-white/10 p-3">
-                <pre className="max-h-32 overflow-auto font-mono text-[11px] whitespace-pre-wrap text-slate-300">
-                  {handoffText}
-                </pre>
-                <div className="mt-2 flex gap-2">
-                  <button
-                    type="button"
-                    onClick={async () => {
-                      await navigator.clipboard.writeText(handoffText);
-                      setCopied(true);
-                    }}
-                    className="flex items-center gap-1 rounded-md border border-white/10 px-2 py-1 text-xs"
-                  >
-                    <ClipboardCopy size={13} />
-                    {copied ? "Copied" : "Copy summary"}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => downloadText("edden-field-review.txt", handoffText, "text/plain")}
-                    className="rounded-md border border-white/10 px-2 py-1 text-xs"
-                  >
-                    Download summary
-                  </button>
+            <div className="hud-scroll min-h-0 flex-1 overflow-y-auto px-3 pb-3">
+              {result.cleared ? (
+                <div className="space-y-2">
+                  <p className="text-xs text-slate-300">
+                    {site.country === "Nigeria"
+                      ? "Next step unlocked: Green AI screening analogue and EIA / LASWARCO pre-filing checklist."
+                      : site.kind === "benchmark"
+                        ? "Next step unlocked: South African benchmark disclosure checklist. Nigerian filing steps are not applied."
+                        : site.country === "South Africa"
+                          ? "Next step unlocked: South African disclosure checklist. Nigerian filing steps are not applied, and this pin is not the Cape Town benchmark."
+                          : "Next step unlocked: local disclosure checklist. Nigerian and South African filing steps are not applied to this pin."}
+                  </p>
+                  <ul className="list-disc space-y-1 pl-4 text-xs text-slate-300">
+                    {site.country === "Nigeria" ? (
+                      <>
+                        <li>File EIA notification under the EIA Act before construction.</li>
+                        <li>If the pin is in Lagos and water is abstracted, open a LASWARCO / EMPL 2017 pre-filing pack.</li>
+                        <li>If on-site generation exceeds 1 MW, prepare the Electricity Act s. 63 and NERC captive-power path.</li>
+                      </>
+                    ) : site.kind === "benchmark" ? (
+                      <>
+                        <li>Treat the SAHRC 2026 data-centre inquiry as the rights-risk precedent for this benchmark.</li>
+                        <li>Disclose water, power, cooling, and emissions figures before any municipal approval step.</li>
+                      </>
+                    ) : site.country === "South Africa" ? (
+                      <>
+                        <li>Confirm the local South African environmental and municipal rules for this pin.</li>
+                        <li>Do not treat the Cape Town benchmark checklist as the filing path for a different South African coordinate.</li>
+                      </>
+                    ) : (
+                      <>
+                        <li>Confirm the host country’s environmental and generation rules before any filing.</li>
+                        <li>Do not treat Nigerian EIA, LASWARCO, or Electricity Act steps as the local checklist.</li>
+                      </>
+                    )}
+                    <li>Keep a written water, power, cooling, and emissions disclosure for community review.</li>
+                  </ul>
                 </div>
-              </div>
-            )}
+              ) : null}
+              <ul className="mt-3 space-y-1 text-xs leading-5 text-slate-300">
+                {result.reasons
+                  .filter((reason) => (result.cleared ? reason.delta >= 0 : reason.delta < 0))
+                  .slice(0, 8)
+                  .map((reason) => (
+                    <li key={reason.id}>
+                      {reason.delta === 0 ? reason.label : `${reason.delta} · ${reason.label}`}
+                    </li>
+                  ))}
+              </ul>
+              {handoffOpen && (
+                <div className="mt-3 rounded-lg border border-white/10 p-3">
+                  <pre className="hud-scroll max-h-32 overflow-auto font-mono text-[11px] whitespace-pre-wrap text-slate-300">
+                    {handoffText}
+                  </pre>
+                  <div className="mt-2 flex gap-2">
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        await navigator.clipboard.writeText(handoffText);
+                        setCopied(true);
+                      }}
+                      className="flex items-center gap-1 rounded-md border border-white/10 px-2 py-1 text-xs"
+                    >
+                      <ClipboardCopy size={13} />
+                      {copied ? "Copied" : "Copy summary"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => downloadText("edden-field-review.txt", handoffText, "text/plain")}
+                      className="rounded-md border border-white/10 px-2 py-1 text-xs"
+                    >
+                      Download summary
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
         </section>
       )}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import { formatLitres } from "@/lib/simulation";
 import type { BriefPayload } from "@/lib/types";
 
@@ -41,17 +42,30 @@ export default function BriefPage() {
   return (
     <main className="min-h-screen bg-white p-8 text-slate-900 print:p-0">
       <div className="mx-auto max-w-3xl">
-      <div className="mb-6 flex items-center justify-between print:hidden">
-        <p className="font-mono text-xs tracking-[0.18em]">EDDEN // D2S P.1.0</p>
+      <div className="mb-6 flex items-start justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <Image
+            src="/edden-logo.png"
+            alt="Edden"
+            width={945}
+            height={647}
+            unoptimized
+            priority
+            className="h-14 w-auto"
+          />
+          <div>
+            <p className="font-mono text-xs tracking-[0.18em] text-slate-700">D2S P.1.0</p>
+            <h1 className="text-3xl font-semibold">Feasibility Brief</h1>
+          </div>
+        </div>
         <button
           type="button"
           onClick={() => window.print()}
-          className="rounded-md bg-slate-900 px-3 py-2 text-sm text-white"
+          className="rounded-md bg-slate-900 px-3 py-2 text-sm text-white print:hidden"
         >
           Print / Save PDF
         </button>
       </div>
-      <h1 className="text-3xl font-semibold">Feasibility Brief</h1>
       <p className="mt-1 text-sm text-slate-600">Generated {payload.generatedAt}</p>
       <p className="mt-4 text-sm">
         Parametric pre-construction screen. Not a permit, EIA, or hydrogeological survey. No live borehole telemetry.

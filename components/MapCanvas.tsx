@@ -153,8 +153,71 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
   const clickRef = useRef(onMapClick);
   const moveRef = useRef(onPointerMove);
   const cancelClickRef = useRef<() => void>(() => {});
+  const hudLockRef = useRef(false);
+  const flySeqRef = useRef(0);
   clickRef.current = onMapClick;
   moveRef.current = onPointerMove;
+
+  const emitHud = (lng: number, lat: number) => {
+    moveRef.current(lng, lat);
+  };
+
+  const snapHudTo = (lng: number, lat: number) => {
+    hudLockRef.current = true;
+    emitHud(lng, lat);
+  };
+
+  const releaseHudLock = () => {
+    hudLockRef.current = false;
+    const map = mapRef.current;
+    if (!map) return;
+    const center = map.getCenter();
+    emitHud(center.lng, center.lat);
+  };
+
+  const flyWithHudSnap = (
+    lng: number,
+    lat: number,
+    options: { zoom: number; pitch: number; bearing: number; duration: number },
+  ) => {
+    const map = mapRef.current;
+    if (!map) return;
+    const seq = flySeqRef.current + 1;
+    flySeqRef.current = seq;
+    snapHudTo(lng, lat);
+    // flyTo interrupts the current camera movement and delivers that movement's
+    // moveend before this flight starts. Keep the snap until this flight ends.
+    let started = false;
+    const onStart = () => {
+      if (seq !== flySeqRef.current) {
+        map.off("movestart", onStart);
+        map.off("moveend", onEnd);
+        return;
+      }
+      started = true;
+      map.off("movestart", onStart);
+    };
+    const onEnd = () => {
+      if (seq !== flySeqRef.current) {
+        map.off("moveend", onEnd);
+        map.off("movestart", onStart);
+        return;
+      }
+      if (!started) return;
+      map.off("moveend", onEnd);
+      releaseHudLock();
+    };
+    map.on("movestart", onStart);
+    map.on("moveend", onEnd);
+    map.flyTo({
+      center: [lng, lat],
+      zoom: options.zoom,
+      pitch: options.pitch,
+      bearing: options.bearing,
+      duration: options.duration,
+      essential: true,
+    });
+  };
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
@@ -250,7 +313,13 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
       cancelPendingClick();
     });
     map.on("mousemove", (event) => {
-      moveRef.current(event.lngLat.lng, event.lngLat.lat);
+      if (hudLockRef.current) return;
+      emitHud(event.lngLat.lng, event.lngLat.lat);
+    });
+    map.on("move", () => {
+      if (hudLockRef.current) return;
+      const center = map.getCenter();
+      emitHud(center.lng, center.lat);
     });
 
     return () => {
@@ -265,16 +334,19 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
 
   useImperativeHandle(ref, () => ({
     flyHome: () => {
-      mapRef.current?.flyTo({ ...HOME, duration: 1800, essential: true });
+      flyWithHudSnap(HOME.center[0], HOME.center[1], {
+        zoom: HOME.zoom,
+        pitch: HOME.pitch,
+        bearing: HOME.bearing,
+        duration: 1800,
+      });
     },
     flyToSite: (lng, lat) => {
-      mapRef.current?.flyTo({
-        center: [lng, lat],
+      flyWithHudSnap(lng, lat, {
         zoom: 15.5,
         pitch: 60,
         bearing: -20,
         duration: 2800,
-        essential: true,
       });
     },
     setPin: (lng, lat) => {
