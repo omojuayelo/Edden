@@ -647,7 +647,7 @@ export default function Platform() {
       {step === 4 && result && site && params && (
         <section
           data-threshold-gate
-          className="absolute bottom-[4.5rem] left-1/2 z-30 flex max-h-[min(22rem,calc(100vh-12rem))] w-[min(34rem,calc(100vw-2rem))] -translate-x-1/2 flex-col overflow-hidden xl:w-[min(36rem,calc(100vw-52rem))] max-xl:max-h-[min(14.5rem,calc(100vh-21.25rem))]"
+          className="absolute bottom-[5.5rem] left-1/2 z-30 flex max-h-[min(22rem,calc(100vh-12rem))] w-[min(34rem,calc(100vw-2rem))] -translate-x-1/2 flex-col overflow-hidden xl:w-[min(36rem,calc(100vw-52rem))] max-xl:max-h-[min(14.5rem,calc(100vh-21.25rem))] max-sm:bottom-[6.5rem] max-sm:max-h-[min(20rem,calc(100vh-28rem))]"
         >
           <div className="glass-panel flex min-h-0 flex-1 flex-col overflow-hidden">
             <div className="shrink-0 p-3 pb-2 max-xl:p-2 max-xl:pb-2">
