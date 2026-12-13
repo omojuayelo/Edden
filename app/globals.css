@@ -173,14 +173,18 @@ body {
   inset: 0;
   z-index: 70;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
+  overflow: auto;
   padding: 1.25rem;
   background: rgba(7, 12, 17, 0.72);
 }
 
 .mobile-notice-card {
   width: min(100%, 22.5rem);
+  max-height: calc(100dvh - 2.5rem);
+  margin: auto;
+  overflow-y: auto;
   border: 1px solid rgba(186, 210, 230, 0.16);
   border-radius: 1rem;
   background: #0b1218;

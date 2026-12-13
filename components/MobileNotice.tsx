@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 
 type SplashBoot = {
@@ -13,19 +13,47 @@ function splashGone() {
 }
 
 export default function MobileNotice() {
-  const [visible, setVisible] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [narrow, setNarrow] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
+  const continueRef = useRef<HTMLButtonElement | null>(null);
+  const visible = ready && narrow && !dismissed;
 
   useEffect(() => {
-    const maybeShow = () => {
-      if (window.innerWidth < 768) setVisible(true);
+    const syncWidth = () => setNarrow(window.innerWidth < 768);
+    const markReady = () => {
+      syncWidth();
+      setReady(true);
     };
+    syncWidth();
+    window.addEventListener("resize", syncWidth);
     if (splashGone()) {
-      maybeShow();
-      return;
+      markReady();
+      return () => window.removeEventListener("resize", syncWidth);
     }
-    window.addEventListener("edden-splash-gone", maybeShow);
-    return () => window.removeEventListener("edden-splash-gone", maybeShow);
+    window.addEventListener("edden-splash-gone", markReady);
+    return () => {
+      window.removeEventListener("resize", syncWidth);
+      window.removeEventListener("edden-splash-gone", markReady);
+    };
   }, []);
+
+  useEffect(() => {
+    if (!visible) return;
+    const workspace = document.querySelector("main");
+    workspace?.setAttribute("inert", "");
+    continueRef.current?.focus();
+    const keepFocus = (event: KeyboardEvent) => {
+      if (event.key !== "Tab") return;
+      event.preventDefault();
+      continueRef.current?.focus();
+    };
+    window.addEventListener("keydown", keepFocus);
+    return () => {
+      workspace?.removeAttribute("inert");
+      window.removeEventListener("keydown", keepFocus);
+    };
+  }, [visible]);
 
   if (!visible) return null;
 
@@ -43,7 +71,12 @@ export default function MobileNotice() {
         <p id="mobile-notice-copy">
           For the best experience with the 3D siting workspace and panels, open Edden D2S on a desktop or personal computer.
         </p>
-        <button type="button" className="mobile-notice-continue" onClick={() => setVisible(false)}>
+        <button
+          ref={continueRef}
+          type="button"
+          className="mobile-notice-continue"
+          onClick={() => setDismissed(true)}
+        >
           Continue anyway
         </button>
       </div>
