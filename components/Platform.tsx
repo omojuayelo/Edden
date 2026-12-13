@@ -134,6 +134,7 @@ export default function Platform() {
   };
 
   const invalidateAssessment = () => {
+    mapRef.current?.cancelPendingClick();
     setResult(null);
     setRedesignPreview(false);
     setParamsBeforePreview(null);
@@ -171,6 +172,7 @@ export default function Platform() {
   };
 
   const runAssessment = (nextParams = params) => {
+    mapRef.current?.cancelPendingClick();
     if (!site || !nextParams || weatherLoading) return;
     const error = validateParams(nextParams);
     if (error) {
@@ -315,7 +317,10 @@ export default function Platform() {
               </p>
               <button
                 type="button"
-                onClick={runAutoSelect}
+                onClick={() => {
+                  mapRef.current?.cancelPendingClick();
+                  runAutoSelect();
+                }}
                 className="flex w-full items-center justify-center gap-2 rounded-lg bg-cyan-300/90 px-3 py-2 text-sm font-medium text-slate-950"
               >
                 <Radar size={16} />
@@ -413,7 +418,10 @@ export default function Platform() {
                 <button
                   type="button"
                   disabled={weatherLoading}
-                  onClick={() => setStep(3)}
+                  onClick={() => {
+                    mapRef.current?.cancelPendingClick();
+                    setStep(3);
+                  }}
                   className="w-full rounded-lg bg-cyan-300/90 px-3 py-2 text-sm font-medium text-slate-950 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Continue to assessment
@@ -636,7 +644,10 @@ export default function Platform() {
                 {redesignPreview && paramsBeforePreview && (
                   <button
                     type="button"
-                    onClick={restoreParams}
+                    onClick={() => {
+                      mapRef.current?.cancelPendingClick();
+                      restoreParams();
+                    }}
                     className="mt-2 rounded-lg border border-white/15 px-3 py-2 text-sm"
                   >
                     Restore previous parameters
@@ -693,7 +704,10 @@ export default function Platform() {
               <div className="mt-3 flex flex-wrap gap-2">
                 <button
                   type="button"
-                  onClick={previewGreen}
+                  onClick={() => {
+                    mapRef.current?.cancelPendingClick();
+                    previewGreen();
+                  }}
                   className="rounded-lg bg-cyan-300 px-3 py-2 text-sm font-medium text-slate-950"
                 >
                   Preview Green Redesign
