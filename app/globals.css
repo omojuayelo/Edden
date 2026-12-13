@@ -180,8 +180,13 @@ body {
   background: rgba(7, 12, 17, 0.72);
 }
 
-.mobile-notice:focus {
+.mobile-notice:focus:not(:focus-visible) {
   outline: none;
+}
+
+.mobile-notice:focus-visible {
+  outline: 2px solid rgba(186, 210, 230, 0.8);
+  outline-offset: -6px;
 }
 
 .mobile-notice-card {
