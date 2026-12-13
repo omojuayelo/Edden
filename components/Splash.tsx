@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useState } from "react";
 import Image from "next/image";
 
-const HOLD_MS = 1800;
+const HOLD_MS = 3500;
 const FADE_MS = 420;
 
 type SplashPhase = "visible" | "fading" | "gone";
@@ -90,17 +90,15 @@ export default function Splash() {
       }}
     >
       <div className="splash-mark">
-        <div className="splash-logo-wrap">
-          <Image
-            src="/edden-logo.png"
-            alt="Edden"
-            width={945}
-            height={647}
-            unoptimized
-            priority
-            className="splash-logo"
-          />
-        </div>
+        <Image
+          src="/edden-logo.png"
+          alt="Edden"
+          width={945}
+          height={647}
+          unoptimized
+          priority
+          className="splash-logo"
+        />
         <p className="splash-eyebrow">D2S PLATFORM P.1.0</p>
         <p className="splash-motto">Govern the change, shape the future.</p>
       </div>

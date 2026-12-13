@@ -295,17 +295,15 @@ export default function Platform() {
 
       <header className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start justify-between p-4">
         <div className="glass-panel pointer-events-auto flex items-center gap-2.5 px-3 py-2">
-          <span className="inline-flex shrink-0 items-center rounded-lg bg-[#f3f6f1] px-1.5 py-1">
-            <Image
-              src="/edden-logo.png"
-              alt="Edden"
-              width={945}
-              height={647}
-              unoptimized
-              priority
-              className="h-9 w-auto"
-            />
-          </span>
+          <Image
+            src="/edden-logo.png"
+            alt="Edden"
+            width={945}
+            height={647}
+            unoptimized
+            priority
+            className="h-9 w-auto shrink-0 bg-transparent"
+          />
           <div>
             <p className="font-mono text-xs tracking-[0.18em] text-cyan-100">D2S P.1.0</p>
             <p className="mt-1 font-mono text-[11px] text-slate-300" data-hud-coords>

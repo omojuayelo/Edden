@@ -35,7 +35,7 @@ const splashBoot = `(function(){
   window.addEventListener("keydown", function(event){
     if (event.key === "Escape") dismiss();
   }, true);
-  window.setTimeout(dismiss, 1800);
+  window.setTimeout(dismiss, 3500);
 })();`;
 
 export default function Home() {
