@@ -190,19 +190,12 @@ body {
   color: #e8eef5;
 }
 
-.mobile-notice-logo {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 0.9rem;
-  padding: 0.55rem 0.75rem;
-  border-radius: 0.85rem;
-  background: rgba(243, 246, 241, 0.94);
-}
-
 .mobile-notice-logo-img {
+  display: block;
   width: 7.5rem;
   height: auto;
+  margin: 0 auto 0.9rem;
+  background: transparent;
 }
 
 .mobile-notice-card p {

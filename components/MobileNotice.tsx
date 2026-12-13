@@ -32,16 +32,14 @@ export default function MobileNotice() {
   return (
     <div className="mobile-notice" role="dialog" aria-modal="true" aria-labelledby="mobile-notice-copy">
       <div className="mobile-notice-card">
-        <div className="mobile-notice-logo">
-          <Image
-            src="/edden-logo.png"
-            alt="Edden"
-            width={945}
-            height={647}
-            unoptimized
-            className="mobile-notice-logo-img"
-          />
-        </div>
+        <Image
+          src="/edden-logo.png"
+          alt="Edden"
+          width={945}
+          height={647}
+          unoptimized
+          className="mobile-notice-logo-img"
+        />
         <p id="mobile-notice-copy">
           For the best experience with the 3D siting workspace and panels, open Edden D2S on a desktop or personal computer.
         </p>
