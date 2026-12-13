@@ -1,0 +1,10 @@
+{
+  "itLoadMw": 24,
+  "pue": 1.28,
+  "gridPct": 15,
+  "dieselPct": 5,
+  "gasPct": 25,
+  "solarPct": 55,
+  "cooling": "Closed-Loop",
+  "waterSource": "Reclaimed"
+}
