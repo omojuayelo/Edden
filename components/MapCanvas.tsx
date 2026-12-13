@@ -185,11 +185,29 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
     const seq = flySeqRef.current + 1;
     flySeqRef.current = seq;
     snapHudTo(lng, lat);
+    // flyTo interrupts the current camera movement and delivers that movement's
+    // moveend before this flight starts. Keep the snap until this flight ends.
+    let started = false;
+    const onStart = () => {
+      if (seq !== flySeqRef.current) {
+        map.off("movestart", onStart);
+        map.off("moveend", onEnd);
+        return;
+      }
+      started = true;
+      map.off("movestart", onStart);
+    };
     const onEnd = () => {
-      if (seq !== flySeqRef.current) return;
+      if (seq !== flySeqRef.current) {
+        map.off("moveend", onEnd);
+        map.off("movestart", onStart);
+        return;
+      }
+      if (!started) return;
       map.off("moveend", onEnd);
       releaseHudLock();
     };
+    map.on("movestart", onStart);
     map.on("moveend", onEnd);
     map.flyTo({
       center: [lng, lat],
