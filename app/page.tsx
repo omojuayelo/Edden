@@ -1,3 +1,4 @@
+import MobileNotice from "@/components/MobileNotice";
 import Platform from "@/components/Platform";
 import Splash from "@/components/Splash";
 
@@ -43,6 +44,7 @@ export default function Home() {
     <>
       <Platform />
       <Splash />
+      <MobileNotice />
       <script dangerouslySetInnerHTML={{ __html: splashBoot }} />
     </>
   );

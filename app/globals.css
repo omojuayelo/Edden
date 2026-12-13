@@ -168,6 +168,60 @@ body {
   color: #e8eef5;
 }
 
+.mobile-notice {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  background: rgba(7, 12, 17, 0.72);
+}
+
+.mobile-notice-card {
+  width: min(100%, 22.5rem);
+  border: 1px solid rgba(186, 210, 230, 0.16);
+  border-radius: 1rem;
+  background: #0b1218;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.4);
+  padding: 1.25rem 1.2rem 1.15rem;
+  text-align: center;
+  color: #e8eef5;
+}
+
+.mobile-notice-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0.9rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: 0.85rem;
+  background: rgba(243, 246, 241, 0.94);
+}
+
+.mobile-notice-logo-img {
+  width: 7.5rem;
+  height: auto;
+}
+
+.mobile-notice-card p {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: #d5dee8;
+}
+
+.mobile-notice-continue {
+  margin-top: 1rem;
+  border: 1px solid rgba(186, 210, 230, 0.22);
+  border-radius: 0.65rem;
+  background: transparent;
+  color: #e8eef5;
+  padding: 0.45rem 0.85rem;
+  font-size: 0.85rem;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .splash-screen {
     transition: none;
