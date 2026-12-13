@@ -323,6 +323,7 @@ export default function Platform() {
           <button
             type="button"
             onClick={() => {
+              if (tourOpen) return;
               setTourStep(1);
               setTourOpen(true);
             }}
@@ -857,6 +858,7 @@ export default function Platform() {
         onClose={closeTour}
         onStepChange={setTourStep}
         liftAboveGate={step === 4 && Boolean(result)}
+        sourcesOpen={sourcesOpen}
       />
       <SourcesModal open={sourcesOpen} onClose={() => setSourcesOpen(false)} />
     </main>

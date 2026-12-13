@@ -39,11 +39,13 @@ export default function GuidedTour({
   onClose,
   onStepChange,
   liftAboveGate,
+  sourcesOpen,
 }: {
   open: boolean;
   onClose: () => void;
   onStepChange: (step: TourStep) => void;
   liftAboveGate: boolean;
+  sourcesOpen: boolean;
 }) {
   const [step, setStep] = useState<TourStep>(1);
   const [wasOpen, setWasOpen] = useState(false);
@@ -61,7 +63,7 @@ export default function GuidedTour({
   }, [open, onStepChange]);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open || sourcesOpen) return;
 
     const go = (next: TourStep) => {
       setStep(next);
@@ -71,25 +73,29 @@ export default function GuidedTour({
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
+        event.stopPropagation();
         onClose();
         return;
       }
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
       if (isTypingTarget(event.target)) return;
       if (event.key === "ArrowRight") {
         event.preventDefault();
+        event.stopPropagation();
         if (step >= 5) onClose();
         else go((step + 1) as TourStep);
         return;
       }
       if (event.key === "ArrowLeft") {
         event.preventDefault();
+        event.stopPropagation();
         if (step > 1) go((step - 1) as TourStep);
       }
     };
 
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose, onStepChange, step]);
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [open, onClose, onStepChange, sourcesOpen, step]);
 
   if (!open) return null;
 
@@ -104,9 +110,7 @@ export default function GuidedTour({
   return (
     <div
       className={`pointer-events-none absolute inset-x-0 z-[36] flex justify-center px-4 ${
-        liftAboveGate
-          ? "bottom-[min(23.75rem,calc(100vh-11.25rem))]"
-          : "bottom-4"
+        liftAboveGate ? "top-[4.75rem]" : "bottom-4"
       }`}
     >
       <div
@@ -115,7 +119,9 @@ export default function GuidedTour({
         aria-modal="false"
         aria-labelledby="guided-tour-title"
         aria-describedby="guided-tour-body"
-        className="guided-tour-card glass-panel pointer-events-auto w-[min(26rem,calc(100vw-2rem))] p-3.5"
+        className={`guided-tour-card glass-panel pointer-events-auto w-[min(26rem,calc(100vw-2rem))] ${
+          liftAboveGate ? "p-3" : "p-3.5"
+        }`}
       >
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
