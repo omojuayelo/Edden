@@ -47,7 +47,7 @@ P.1.0 is a **deterministic, rules-based** pre-construction screen. It is not a b
 
 Cursor / Grok Build was used for code generation, UI iteration, and pull-request polish.
 
-Problem framing, the September 2026 Pioneer Academics research thesis, domain citations, and product design direction are by Zac (`omojuayelo`).
+Problem framing, the September 2026 Pioneer Academics research thesis, domain citations, and product design direction are by Enoch Oluwafemi Iwala(`omojuayelo`).
 
 ## Quick local setup
 
