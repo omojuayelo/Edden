@@ -180,6 +180,10 @@ body {
   background: rgba(7, 12, 17, 0.72);
 }
 
+.mobile-notice:focus {
+  outline: none;
+}
+
 .mobile-notice-card {
   width: min(100%, 22.5rem);
   max-height: calc(100dvh - 2.5rem);
@@ -192,6 +196,11 @@ body {
   padding: 1.25rem 1.2rem 1.15rem;
   text-align: center;
   color: #e8eef5;
+}
+
+.mobile-notice-card:focus-visible {
+  outline: 2px solid rgba(186, 210, 230, 0.55);
+  outline-offset: 3px;
 }
 
 .mobile-notice-logo-img {
