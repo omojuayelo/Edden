@@ -162,27 +162,33 @@ export function runSimulation(
   const densityPressure = clamp(site.populationDensityPerKm2 / 400, 0, 18);
   const heatPressure = Math.max(0, temperatureC - 28) * 0.9;
   const coolingPressure = params.cooling === "Evaporative" ? 10 : params.cooling === "Closed-Loop" ? 0 : 4;
-  const aquiferStressIndex = clamp(
-    site.waterStressIndex * 0.35 +
-      drawPressure * groundwaterShare +
-      densityPressure +
-      heatPressure +
-      coolingPressure,
-    0,
-    100,
+  const aquiferStressIndex = round(
+    clamp(
+      site.waterStressIndex * 0.35 +
+        drawPressure * groundwaterShare +
+        densityPressure +
+        heatPressure +
+        coolingPressure,
+      0,
+      100,
+    ),
+    1,
   );
 
   const gridPressure =
     gridShareOfBaselinePct === null ? params.gridPct * 0.15 : Math.min(30, gridShareOfBaselinePct * 12);
-  const civicBacklashRisk = clamp(
-    aquiferStressIndex * 0.42 +
-      gridPressure +
-      params.dieselPct * 0.28 +
-      clamp(site.populationDensityPerKm2 / 250, 0, 18) +
-      (site.kind === "benchmark" ? 10 : 0) +
-      (isLagos(site.lat, site.lng) && params.waterSource === "Private Borehole" ? 8 : 0),
-    0,
-    100,
+  const civicBacklashRisk = round(
+    clamp(
+      aquiferStressIndex * 0.42 +
+        gridPressure +
+        params.dieselPct * 0.28 +
+        clamp(site.populationDensityPerKm2 / 250, 0, 18) +
+        (site.kind === "benchmark" ? 10 : 0) +
+        (isLagos(site.lat, site.lng) && params.waterSource === "Private Borehole" ? 8 : 0),
+      0,
+      100,
+    ),
+    1,
   );
 
   const reasons: ScoreReason[] = [];
@@ -302,7 +308,7 @@ export function runSimulation(
       id: "aquifer-high",
       label: "Aquifer stress index is high",
       delta: -18,
-      detail: `Modeled index ${aquiferStressIndex.toFixed(0)}/100, combining site water stress, draw, density, heat, and cooling.`,
+      detail: `Modeled index ${aquiferStressIndex.toFixed(1)}/100, combining site water stress, draw, density, heat, and cooling.`,
       badge: "MODELED ESTIMATE",
     });
   } else if (aquiferStressIndex >= 55) {
@@ -310,7 +316,7 @@ export function runSimulation(
       id: "aquifer-mid",
       label: "Aquifer stress index is elevated",
       delta: -10,
-      detail: `Modeled index ${aquiferStressIndex.toFixed(0)}/100.`,
+      detail: `Modeled index ${aquiferStressIndex.toFixed(1)}/100.`,
       badge: "MODELED ESTIMATE",
     });
   } else if (aquiferStressIndex >= 40) {
@@ -318,7 +324,7 @@ export function runSimulation(
       id: "aquifer-low",
       label: "Aquifer stress index is moderate",
       delta: -4,
-      detail: `Modeled index ${aquiferStressIndex.toFixed(0)}/100.`,
+      detail: `Modeled index ${aquiferStressIndex.toFixed(1)}/100.`,
       badge: "MODELED ESTIMATE",
     });
   } else {
@@ -326,7 +332,7 @@ export function runSimulation(
       id: "aquifer-ok",
       label: "Aquifer stress index is comparatively low",
       delta: 0,
-      detail: `Modeled index ${aquiferStressIndex.toFixed(0)}/100.`,
+      detail: `Modeled index ${aquiferStressIndex.toFixed(1)}/100.`,
       badge: "MODELED ESTIMATE",
     });
   }
@@ -345,7 +351,7 @@ export function runSimulation(
       id: "civic-mid",
       label: "Civic backlash risk is elevated",
       delta: -6,
-      detail: `Modeled civic risk ${civicBacklashRisk.toFixed(0)}/100.`,
+      detail: `Modeled civic risk ${civicBacklashRisk.toFixed(1)}/100.`,
       badge: "MODELED ESTIMATE",
     });
   }
@@ -461,8 +467,8 @@ export function runSimulation(
     equivalentHouseholds: round(equivalentHouseholds, 0),
     annualCo2Tonnes: round(annualCo2Tonnes, 0),
     annualNoxTonnes: round(annualNoxTonnes, 2),
-    aquiferStressIndex: round(aquiferStressIndex, 1),
-    civicBacklashRisk: round(civicBacklashRisk, 1),
+    aquiferStressIndex,
+    civicBacklashRisk,
     rightToBuildScore,
     reasons,
     checks,
@@ -480,25 +486,35 @@ function regulatoryChecks(
   const checks: RegulatoryCheck[] = [];
 
   if (site.country !== "Nigeria") {
+    const outsideNote =
+      site.country === "South Africa"
+        ? "South African benchmark pin"
+        : "pin outside Nigeria and South Africa";
     checks.push({
       id: "laswarco",
       title: "LASWARCO / EMPL 2017",
       status: "pass",
-      detail: "Lagos water-sector rules are not applied to this South African benchmark pin.",
+      detail: `Lagos water-sector rules are not applied to this ${outsideNote}.`,
       badge: "CITED BASELINE",
     });
     checks.push({
       id: "eia",
       title: "Nigeria EIA Act (Decree 86)",
       status: "pass",
-      detail: "The Nigerian EIA Act is not applied outside Nigeria. The Cape Town pin is a SAHRC precedent screen only.",
+      detail:
+        site.country === "South Africa"
+          ? "The Nigerian EIA Act is not applied outside Nigeria. The Cape Town pin is a SAHRC precedent screen only."
+          : "The Nigerian EIA Act is not applied to a pin outside Nigeria.",
       badge: "CITED BASELINE",
     });
     checks.push({
       id: "electricity",
       title: "Electricity Act 2023 s. 63",
       status: "pass",
-      detail: "Nigerian generation licensing is not applied to the Cape Town benchmark.",
+      detail:
+        site.country === "South Africa"
+          ? "Nigerian generation licensing is not applied to the Cape Town benchmark."
+          : "Nigerian generation licensing is not applied to a pin outside Nigeria.",
       badge: "CITED BASELINE",
     });
     checks.push({

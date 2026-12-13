@@ -67,6 +67,7 @@ function formatCoord(lat: number, lng: number): string {
 export default function Platform() {
   const mapRef = useRef<MapCanvasHandle | null>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
+  const weatherRequestRef = useRef(0);
   const [pointer, setPointer] = useState({ lat: 9.2, lng: 8.2 });
   const [step, setStep] = useState<Step>(1);
   const [site, setSite] = useState<SiteRecord | null>(null);
@@ -82,16 +83,20 @@ export default function Platform() {
   const [handoffOpen, setHandoffOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [redesignPreview, setRedesignPreview] = useState(false);
+  const [paramsBeforePreview, setParamsBeforePreview] = useState<FacilityParams | null>(null);
 
   const mixTotal = params ? mixSum(params) : 0;
 
   const selectSite = useCallback(async (next: SiteRecord) => {
+    const requestId = weatherRequestRef.current + 1;
+    weatherRequestRef.current = requestId;
     setSite(next);
     setParams({ ...next.defaultParams });
     setUploadNote(null);
     setParamError(null);
     setResult(null);
     setRedesignPreview(false);
+    setParamsBeforePreview(null);
     setHandoffOpen(false);
     setWeather(null);
     setWeatherError(null);
@@ -102,11 +107,13 @@ export default function Platform() {
     mapRef.current?.flyToSite(next.lng, next.lat);
     try {
       const reading = await fetchOpenMeteo(next.lat, next.lng);
+      if (weatherRequestRef.current !== requestId) return;
       setWeather(reading);
     } catch (error) {
+      if (weatherRequestRef.current !== requestId) return;
       setWeatherError(error instanceof Error ? error.message : "Open-Meteo request failed");
     } finally {
-      setWeatherLoading(false);
+      if (weatherRequestRef.current === requestId) setWeatherLoading(false);
     }
   }, []);
 
@@ -125,9 +132,19 @@ export default function Platform() {
     if (winner) void selectSite(winner);
   };
 
+  const invalidateAssessment = () => {
+    setResult(null);
+    setRedesignPreview(false);
+    setParamsBeforePreview(null);
+    setHandoffOpen(false);
+    mapRef.current?.clearOverlays();
+    setStep((current) => (current === 4 ? 3 : current));
+  };
+
   const updateParam = <K extends keyof FacilityParams>(key: K, value: FacilityParams[K]) => {
     setParams((current) => (current ? { ...current, [key]: value } : current));
     setParamError(null);
+    invalidateAssessment();
   };
 
   const applyParams = (next: FacilityParams, note: string) => {
@@ -139,9 +156,7 @@ export default function Platform() {
     setParams(next);
     setUploadNote(note);
     setParamError(null);
-    setResult(null);
-    setRedesignPreview(false);
-    mapRef.current?.clearOverlays();
+    invalidateAssessment();
   };
 
   const onUpload = async (file: File) => {
@@ -155,7 +170,7 @@ export default function Platform() {
   };
 
   const runAssessment = (nextParams = params) => {
-    if (!site || !nextParams) return;
+    if (!site || !nextParams || weatherLoading) return;
     const error = validateParams(nextParams);
     if (error) {
       setParamError(error);
@@ -164,12 +179,13 @@ export default function Platform() {
     }
     const simulation = runSimulation(site, nextParams, weather);
     setResult(simulation);
-    setStep(simulation.cleared ? 4 : 4);
+    setStep(4);
     mapRef.current?.setOverlays(buildOverlays(site, simulation), simulation.severity);
   };
 
   const previewGreen = () => {
-    if (!site || !params) return;
+    if (!site || !params || weatherLoading) return;
+    if (!redesignPreview) setParamsBeforePreview({ ...params });
     const next: FacilityParams = {
       ...params,
       ...GREEN_REDESIGN,
@@ -178,6 +194,15 @@ export default function Platform() {
     setParams(next);
     setRedesignPreview(true);
     runAssessment(next);
+  };
+
+  const restoreParams = () => {
+    if (!paramsBeforePreview) return;
+    const restored = { ...paramsBeforePreview };
+    setParams(restored);
+    setParamsBeforePreview(null);
+    setRedesignPreview(false);
+    runAssessment(restored);
   };
 
   const briefText = useMemo(() => {
@@ -277,8 +302,9 @@ export default function Platform() {
         </button>
       </header>
 
-      <aside className="absolute top-24 left-4 z-20 w-[min(92vw,380px)]">
-        <div className={`glass-panel overflow-y-auto p-4 ${step === 4 ? "max-h-[calc(100vh-22rem)]" : "max-h-[calc(100vh-8rem)]"}`}>
+      <aside className="absolute top-24 left-4 z-20 w-[min(92vw,380px)] max-xl:right-4 max-xl:w-auto">
+        <div className={`glass-panel flex flex-col overflow-hidden ${step === 4 ? "max-h-[min(42vh,calc(100vh-24rem))] max-xl:max-h-[28vh]" : "max-h-[calc(100vh-8rem)] max-xl:max-h-[34vh]"}`}>
+          <div className="min-h-0 flex-1 overflow-y-auto p-4">
           <p className="font-mono text-[11px] tracking-[0.18em] text-slate-400">STEP {step} / 4</p>
           {step === 1 && (
             <div className="mt-2 space-y-3">
@@ -349,7 +375,7 @@ export default function Platform() {
                 <div className="rounded-lg border border-white/10 p-2">
                   <dt className="text-slate-400">Solar GHI</dt>
                   <dd className="font-mono">{site.solarGhiKwhM2Year.toFixed(0)} kWh/m²·y</dd>
-                  <Badge kind="CITED BASELINE" />
+                  <Badge kind={site.kind === "custom" ? "MODELED ESTIMATE" : "CITED BASELINE"} />
                 </div>
               </dl>
               {autoScores && (
@@ -374,11 +400,20 @@ export default function Platform() {
                   </ul>
                 </div>
               )}
+              {weatherLoading && (
+                <p className="text-xs text-amber-200">Assessment waits until the Open-Meteo request for this pin settles.</p>
+              )}
+            </div>
+          )}
+          </div>
+          {step >= 2 && site && (
+            <div className="space-y-2 border-t border-white/10 p-3">
               {step === 2 && (
                 <button
                   type="button"
+                  disabled={weatherLoading}
                   onClick={() => setStep(3)}
-                  className="w-full rounded-lg bg-cyan-300/90 px-3 py-2 text-sm font-medium text-slate-950"
+                  className="w-full rounded-lg bg-cyan-300/90 px-3 py-2 text-sm font-medium text-slate-950 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Continue to assessment
                 </button>
@@ -386,8 +421,9 @@ export default function Platform() {
               {step >= 3 && (
                 <button
                   type="button"
+                  disabled={weatherLoading}
                   onClick={() => runAssessment()}
-                  className="w-full rounded-lg bg-cyan-300/90 px-3 py-2 text-sm font-medium text-slate-950"
+                  className="w-full rounded-lg bg-cyan-300/90 px-3 py-2 text-sm font-medium text-slate-950 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Run Assessment
                 </button>
@@ -395,6 +431,8 @@ export default function Platform() {
               <button
                 type="button"
                 onClick={() => {
+                  weatherRequestRef.current += 1;
+                  setWeatherLoading(false);
                   setStep(1);
                   setSite(null);
                   setResult(null);
@@ -413,8 +451,8 @@ export default function Platform() {
       </aside>
 
       {step >= 2 && params && site && (
-        <aside className="absolute top-24 right-4 z-20 w-[min(92vw,400px)]">
-          <div className={`glass-panel overflow-y-auto p-4 ${step === 4 ? "max-h-[calc(100vh-22rem)]" : "max-h-[calc(100vh-8rem)]"}`}>
+        <aside className="absolute top-24 right-4 z-20 w-[min(92vw,400px)] max-xl:top-[calc(34vh+7.5rem)] max-xl:left-4 max-xl:right-4 max-xl:w-auto">
+          <div className={`glass-panel overflow-y-auto p-4 ${step === 4 ? "max-h-[min(42vh,calc(100vh-24rem))] max-xl:max-h-[22vh]" : "max-h-[calc(100vh-8rem)] max-xl:max-h-[calc(100vh-34vh-8.5rem)]"}`}>
             <p className="font-mono text-[11px] tracking-[0.18em] text-slate-400">FACILITY PARAMETERS</p>
             <div className="mt-3 space-y-3">
               <label className="block text-xs text-slate-300">
@@ -511,12 +549,21 @@ export default function Platform() {
                   type="button"
                   onClick={() => {
                     downloadText("edden-sample-spec.json", sampleSpecJson(), "application/json");
+                  }}
+                  className="flex items-center justify-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-sm"
+                >
+                  <Download size={15} />
+                  Download Sample JSON
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
                     downloadText("edden-sample-spec.csv", sampleSpecCsv(), "text/csv");
                   }}
                   className="flex items-center justify-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-sm"
                 >
                   <Download size={15} />
-                  Download Sample Spec
+                  Download Sample CSV
                 </button>
                 <button
                   type="button"
@@ -572,7 +619,7 @@ export default function Platform() {
       )}
 
       {step === 4 && result && site && params && (
-        <section className="absolute bottom-4 left-1/2 z-30 w-[min(94vw,640px)] -translate-x-1/2">
+        <section className="absolute bottom-4 left-1/2 z-30 w-[min(32rem,calc(100vw-2rem))] -translate-x-1/2 xl:w-[min(32rem,calc(100vw-52rem))]">
           <div className="glass-panel max-h-[22rem] overflow-y-auto p-4">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
@@ -584,18 +631,45 @@ export default function Platform() {
                 {redesignPreview && (
                   <p className="mt-1 text-xs text-amber-200">Green redesign preview is live on the score and map.</p>
                 )}
+                {redesignPreview && paramsBeforePreview && (
+                  <button
+                    type="button"
+                    onClick={restoreParams}
+                    className="mt-2 rounded-lg border border-white/15 px-3 py-2 text-sm"
+                  >
+                    Restore previous parameters
+                  </button>
+                )}
               </div>
               {result.cleared ? <CheckCircle2 className="text-emerald-300" /> : <ShieldAlert className="text-amber-300" />}
             </div>
             {result.cleared ? (
               <div className="mt-3 space-y-2">
                 <p className="text-xs text-slate-300">
-                  Next step unlocked: Green AI screening analogue and EIA / LASWARCO pre-filing checklist.
+                  {site.country === "Nigeria"
+                    ? "Next step unlocked: Green AI screening analogue and EIA / LASWARCO pre-filing checklist."
+                    : site.country === "South Africa"
+                      ? "Next step unlocked: South African benchmark disclosure checklist. Nigerian filing steps are not applied."
+                      : "Next step unlocked: local disclosure checklist. Nigerian and South African filing steps are not applied to this pin."}
                 </p>
                 <ul className="list-disc space-y-1 pl-4 text-xs text-slate-300">
-                  <li>File EIA notification under the EIA Act before construction.</li>
-                  <li>If the pin is in Lagos and water is abstracted, open a LASWARCO / EMPL 2017 pre-filing pack.</li>
-                  <li>If on-site generation exceeds 1 MW, prepare the Electricity Act s. 63 and NERC captive-power path.</li>
+                  {site.country === "Nigeria" ? (
+                    <>
+                      <li>File EIA notification under the EIA Act before construction.</li>
+                      <li>If the pin is in Lagos and water is abstracted, open a LASWARCO / EMPL 2017 pre-filing pack.</li>
+                      <li>If on-site generation exceeds 1 MW, prepare the Electricity Act s. 63 and NERC captive-power path.</li>
+                    </>
+                  ) : site.country === "South Africa" ? (
+                    <>
+                      <li>Treat the SAHRC 2026 data-centre inquiry as the rights-risk precedent for this benchmark.</li>
+                      <li>Disclose water, power, cooling, and emissions figures before any municipal approval step.</li>
+                    </>
+                  ) : (
+                    <>
+                      <li>Confirm the host country’s environmental and generation rules before any filing.</li>
+                      <li>Do not treat Nigerian EIA, LASWARCO, or Electricity Act steps as the local checklist.</li>
+                    </>
+                  )}
                   <li>Keep a written water, power, cooling, and emissions disclosure for community review.</li>
                 </ul>
                 <button

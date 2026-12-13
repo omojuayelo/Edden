@@ -19,7 +19,7 @@ export const SOURCE_SECTIONS: SourceSection[] = [
       "Grid power (MW) = Total Power × Grid share. If the pin is in Nigeria and grid share is above zero, grid share of baseline (%) = grid power / 4,274 × 100.",
       "Facility energy is screened at continuous operation: annual kWh = MW × 1,000 × 8,760. That duty cycle is a modeled assumption.",
       "WUE starts from cooling type: Evaporative 1.80, Liquid 0.45, Air-Cooled 0.22, Closed-Loop 0.08 litres per kWh of IT energy. These WUE values are modeled screening factors.",
-      "Temperature adjustment: WUE × (1 + max(0, T − 24) × cooling sensitivity). Sensitivities: Evaporative 0.035, Liquid 0.015, Air-Cooled 0.020, Closed-Loop 0.008 per °C. Evaporative WUE also rises by 0.0015 × max(0, humidity − 70).",
+      "Temperature adjustment: WUE × (1 + max(0, T − 24) × cooling sensitivity). Sensitivities: Evaporative 0.035, Liquid 0.015, Air-Cooled 0.020, Closed-Loop 0.008 per °C. Evaporative WUE is then multiplied by 1 + 0.0015 × max(0, humidity − 70).",
       "Daily water (L) = IT Load (MW) × 1,000 × 24 × adjusted WUE. Annual water = daily × 365.",
       "Equivalent people = daily water / 100 L per person per day. Equivalent households = people / 5. The 100 L figure is the product household rule. The household size of 5 is a modeled assumption.",
       "Annual CO2 (tonnes) uses modeled factors in kg/kWh: grid 0.41, diesel 0.78, natural gas 0.42, solar+battery 0.045. Annual NOx (tonnes) uses g/kWh: grid 0.25, diesel 4.2, gas 0.35, solar 0.01. These are screening factors, not a NERC emissions inventory.",

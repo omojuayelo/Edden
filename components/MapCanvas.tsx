@@ -136,14 +136,31 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
       });
     });
 
+    let clickTimer: number | null = null;
+    const cancelPendingClick = () => {
+      if (clickTimer !== null) {
+        window.clearTimeout(clickTimer);
+        clickTimer = null;
+      }
+    };
+
     map.on("click", (event) => {
-      clickRef.current(event.lngLat.lng, event.lngLat.lat);
+      cancelPendingClick();
+      const { lng, lat } = event.lngLat;
+      clickTimer = window.setTimeout(() => {
+        clickTimer = null;
+        clickRef.current(lng, lat);
+      }, 250);
+    });
+    map.on("dblclick", () => {
+      cancelPendingClick();
     });
     map.on("mousemove", (event) => {
       moveRef.current(event.lngLat.lng, event.lngLat.lat);
     });
 
     return () => {
+      cancelPendingClick();
       stopPulse();
       markerRef.current?.remove();
       map.remove();

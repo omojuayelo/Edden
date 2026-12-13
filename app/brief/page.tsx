@@ -23,21 +23,24 @@ export default function BriefPage() {
 
   if (missing) {
     return (
-      <main className="mx-auto max-w-3xl p-8 text-slate-900">
-        <h1 className="text-2xl font-semibold">No feasibility brief is stored</h1>
-        <p className="mt-2">Run an assessment in the platform, then use Export Feasibility Brief.</p>
+      <main className="min-h-screen bg-white p-8 text-slate-900">
+        <div className="mx-auto max-w-3xl">
+          <h1 className="text-2xl font-semibold">No feasibility brief is stored</h1>
+          <p className="mt-2">Run an assessment in the platform, then use Export Feasibility Brief.</p>
+        </div>
       </main>
     );
   }
 
   if (!payload) {
-    return <main className="p-8 text-slate-700">Preparing brief…</main>;
+    return <main className="min-h-screen bg-white p-8 text-slate-700">Preparing brief…</main>;
   }
 
   const { site, params, weather, result } = payload;
 
   return (
-    <main className="mx-auto max-w-3xl bg-white p-8 text-slate-900 print:p-0">
+    <main className="min-h-screen bg-white p-8 text-slate-900 print:p-0">
+      <div className="mx-auto max-w-3xl">
       <div className="mb-6 flex items-center justify-between print:hidden">
         <p className="font-mono text-xs tracking-[0.18em]">EDDEN // D2S P.1.0</p>
         <button
@@ -133,6 +136,7 @@ export default function BriefPage() {
           ))}
         </ul>
       </section>
+      </div>
     </main>
   );
 }

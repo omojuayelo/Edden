@@ -21,7 +21,7 @@ export interface SiteRecord {
   name: string;
   shortName: string;
   kind: SiteKind;
-  country: "Nigeria" | "South Africa";
+  country: "Nigeria" | "South Africa" | "Other";
   stateOrProvince: string;
   lat: number;
   lng: number;

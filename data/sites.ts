@@ -331,7 +331,12 @@ export function customSiteFromPin(lat: number, lng: number): SiteRecord {
 
   const lagos = isLagos(lat, lng);
   const inNigeria = lat > 4 && lat < 14 && lng > 2.5 && lng < 15;
-  const country: SiteRecord["country"] = inNigeria || lat >= 0 ? "Nigeria" : "South Africa";
+  const inSouthAfrica = lat >= -35 && lat <= -22 && lng >= 16 && lng <= 33;
+  const country: SiteRecord["country"] = inNigeria
+    ? "Nigeria"
+    : inSouthAfrica
+      ? "South Africa"
+      : "Other";
 
   return {
     id: `pin-${lat.toFixed(4)}-${lng.toFixed(4)}`,
@@ -339,19 +344,31 @@ export function customSiteFromPin(lat: number, lng: number): SiteRecord {
     shortName: "Dropped pin",
     kind: "custom",
     country,
-    stateOrProvince: lagos ? "Lagos" : inNigeria ? "Unspecified Nigerian location" : "Outside Nigeria",
+    stateOrProvince: lagos
+      ? "Lagos"
+      : inNigeria
+        ? "Unspecified Nigerian location"
+        : inSouthAfrica
+          ? "Unspecified South African location"
+          : "Outside Nigeria and South Africa",
     lat,
     lng,
     designItMw: 20,
     designNote:
-      "Custom map pin. Load, density, and water-stress values are screening assumptions copied from the nearest curated site, then labeled modeled.",
+      "Custom map pin. Default IT load is a modeled 20 MW screening case. Density, water stress, and solar are copied from the nearest curated site and labeled modeled for this coordinate.",
     coordinateNote: "User-dropped map coordinate. Not a surveyed parcel.",
     populationDensityPerKm2: nearest.site.populationDensityPerKm2,
     waterStressIndex: nearest.site.waterStressIndex,
     solarGhiKwhM2Year: nearest.site.solarGhiKwhM2Year,
     solarPvoutKwhKwpYear: nearest.site.solarPvoutKwhKwpYear,
     solarSource: `Nearest curated solar proxy: ${nearest.site.name}. ${nearest.site.solarSource}`,
-    laws: lagos ? lagosLaws : country === "Nigeria" ? nigeriaLaws : PRESET_SITES[5].laws,
+    laws: lagos
+      ? lagosLaws
+      : country === "Nigeria"
+        ? nigeriaLaws
+        : country === "South Africa"
+          ? PRESET_SITES[5].laws
+          : ["No Nigerian or South African screening statute is applied to this pin."],
     defaultParams: {
       ...nearest.site.defaultParams,
       itLoadMw: 20,
