@@ -21,6 +21,7 @@ export interface MapCanvasHandle {
   clearPin: () => void;
   setOverlays: (bundle: OverlayBundle, severity: SimulationResult["severity"]) => void;
   clearOverlays: () => void;
+  cancelPendingClick: () => void;
 }
 
 interface MapCanvasProps {
@@ -61,6 +62,7 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
   const pulseRef = useRef<number | null>(null);
   const clickRef = useRef(onMapClick);
   const moveRef = useRef(onPointerMove);
+  const cancelClickRef = useRef<() => void>(() => {});
   clickRef.current = onMapClick;
   moveRef.current = onPointerMove;
 
@@ -143,14 +145,16 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
         clickTimer = null;
       }
     };
+    cancelClickRef.current = cancelPendingClick;
 
     map.on("click", (event) => {
       cancelPendingClick();
+      if (event.originalEvent.detail > 1) return;
       const { lng, lat } = event.lngLat;
       clickTimer = window.setTimeout(() => {
         clickTimer = null;
         clickRef.current(lng, lat);
-      }, 250);
+      }, 500);
     });
     map.on("dblclick", () => {
       cancelPendingClick();
@@ -161,6 +165,7 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
 
     return () => {
       cancelPendingClick();
+      cancelClickRef.current = () => {};
       stopPulse();
       markerRef.current?.remove();
       map.remove();
@@ -214,6 +219,9 @@ const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function MapCanvas
         pulseRef.current = requestAnimationFrame(pulse);
       };
       pulseRef.current = requestAnimationFrame(pulse);
+    },
+    cancelPendingClick: () => {
+      cancelClickRef.current();
     },
     clearOverlays: () => {
       const map = mapRef.current;

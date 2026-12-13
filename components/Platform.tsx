@@ -88,6 +88,7 @@ export default function Platform() {
   const mixTotal = params ? mixSum(params) : 0;
 
   const selectSite = useCallback(async (next: SiteRecord) => {
+    mapRef.current?.cancelPendingClick();
     const requestId = weatherRequestRef.current + 1;
     weatherRequestRef.current = requestId;
     setSite(next);
@@ -431,6 +432,7 @@ export default function Platform() {
               <button
                 type="button"
                 onClick={() => {
+                  mapRef.current?.cancelPendingClick();
                   weatherRequestRef.current += 1;
                   setWeatherLoading(false);
                   setStep(1);
@@ -648,9 +650,11 @@ export default function Platform() {
                 <p className="text-xs text-slate-300">
                   {site.country === "Nigeria"
                     ? "Next step unlocked: Green AI screening analogue and EIA / LASWARCO pre-filing checklist."
-                    : site.country === "South Africa"
+                    : site.kind === "benchmark"
                       ? "Next step unlocked: South African benchmark disclosure checklist. Nigerian filing steps are not applied."
-                      : "Next step unlocked: local disclosure checklist. Nigerian and South African filing steps are not applied to this pin."}
+                      : site.country === "South Africa"
+                        ? "Next step unlocked: South African disclosure checklist. Nigerian filing steps are not applied, and this pin is not the Cape Town benchmark."
+                        : "Next step unlocked: local disclosure checklist. Nigerian and South African filing steps are not applied to this pin."}
                 </p>
                 <ul className="list-disc space-y-1 pl-4 text-xs text-slate-300">
                   {site.country === "Nigeria" ? (
@@ -659,10 +663,15 @@ export default function Platform() {
                       <li>If the pin is in Lagos and water is abstracted, open a LASWARCO / EMPL 2017 pre-filing pack.</li>
                       <li>If on-site generation exceeds 1 MW, prepare the Electricity Act s. 63 and NERC captive-power path.</li>
                     </>
-                  ) : site.country === "South Africa" ? (
+                  ) : site.kind === "benchmark" ? (
                     <>
                       <li>Treat the SAHRC 2026 data-centre inquiry as the rights-risk precedent for this benchmark.</li>
                       <li>Disclose water, power, cooling, and emissions figures before any municipal approval step.</li>
+                    </>
+                  ) : site.country === "South Africa" ? (
+                    <>
+                      <li>Confirm the local South African environmental and municipal rules for this pin.</li>
+                      <li>Do not treat the Cape Town benchmark checklist as the filing path for a different South African coordinate.</li>
                     </>
                   ) : (
                     <>

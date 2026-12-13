@@ -487,9 +487,11 @@ function regulatoryChecks(
 
   if (site.country !== "Nigeria") {
     const outsideNote =
-      site.country === "South Africa"
-        ? "South African benchmark pin"
-        : "pin outside Nigeria and South Africa";
+      site.kind === "benchmark"
+        ? "Cape Town benchmark pin"
+        : site.country === "South Africa"
+          ? "South African pin"
+          : "pin outside Nigeria and South Africa";
     checks.push({
       id: "laswarco",
       title: "LASWARCO / EMPL 2017",
@@ -502,9 +504,11 @@ function regulatoryChecks(
       title: "Nigeria EIA Act (Decree 86)",
       status: "pass",
       detail:
-        site.country === "South Africa"
+        site.kind === "benchmark"
           ? "The Nigerian EIA Act is not applied outside Nigeria. The Cape Town pin is a SAHRC precedent screen only."
-          : "The Nigerian EIA Act is not applied to a pin outside Nigeria.",
+          : site.country === "South Africa"
+            ? "The Nigerian EIA Act is not applied to this South African pin. The Cape Town SAHRC screen applies only to the benchmark site."
+            : "The Nigerian EIA Act is not applied to a pin outside Nigeria.",
       badge: "CITED BASELINE",
     });
     checks.push({
@@ -512,9 +516,11 @@ function regulatoryChecks(
       title: "Electricity Act 2023 s. 63",
       status: "pass",
       detail:
-        site.country === "South Africa"
+        site.kind === "benchmark"
           ? "Nigerian generation licensing is not applied to the Cape Town benchmark."
-          : "Nigerian generation licensing is not applied to a pin outside Nigeria.",
+          : site.country === "South Africa"
+            ? "Nigerian generation licensing is not applied to this South African pin."
+            : "Nigerian generation licensing is not applied to a pin outside Nigeria.",
       badge: "CITED BASELINE",
     });
     checks.push({
