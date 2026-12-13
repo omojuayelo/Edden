@@ -117,7 +117,10 @@ export const SOURCE_SECTIONS: SourceSection[] = [
     body: [
       "Temperature and humidity come from the keyless Open-Meteo forecast API at the selected coordinate. If the request fails, the engine uses 28°C and 75% humidity and badges the weather term as modeled.",
       "Basemap tiles are Esri World Imagery: https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}. Attribution: Tiles © Esri — Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community.",
-      "No paid API key is required.",
+      "Country, state, and place labels, plus administrative boundaries, come from the keyless Esri World Boundaries and Places reference tiles: https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}. Attribution: Esri, HERE, Garmin, © OpenStreetMap contributors, and the GIS user community. Those labels are third-party cartography, not a field survey. The map keeps zoom 15 reference tiles and scales them at the ground camera, because some Nigerian zoom-16 label tiles are blank.",
+      "Building outlines and extruded buildings come from the keyless OpenFreeMap planet tiles, https://tiles.openfreemap.org/planet, built from OpenStreetMap. Attribution: © OpenFreeMap © OpenStreetMap contributors. Where OpenStreetMap has a render height, that height is used. Where it does not, the extrusion uses a modeled 6 m screening height. The extrusion is a reading aid, not a measured building model.",
+      "From zoom 10, local city, town, village, suburb, and neighbourhood names are also drawn from the OpenFreeMap place layer so a ground view can still name the place when a label tile is sparse. From zoom 13, road names from the same OpenFreeMap tiles are drawn along the road. State names from the place layer appear between zoom 5 and zoom 10. These names are third-party map data.",
+      "No paid API key is required. Mapbox and MapTiler keys are not used.",
     ],
   },
   {

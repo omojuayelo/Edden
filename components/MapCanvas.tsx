@@ -8,6 +8,7 @@ import {
   setWorkerUrl,
   type GeoJSONSource,
   type Map as MapLibreMap,
+  type StyleSpecification,
 } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { OverlayBundle } from "@/lib/overlays";
@@ -31,8 +32,9 @@ interface MapCanvasProps {
 
 const HOME = { center: [8.2, 9.2] as [number, number], zoom: 3.8, pitch: 28, bearing: 0 };
 
-const STYLE = {
+const STYLE: StyleSpecification = {
   version: 8 as const,
+  glyphs: "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf",
   sources: {
     esri: {
       type: "raster" as const,
@@ -44,8 +46,118 @@ const STYLE = {
       attribution:
         "Tiles © Esri — Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community",
     },
+    places: {
+      type: "raster" as const,
+      tiles: [
+        "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",
+      ],
+      tileSize: 256,
+      // Zoom 16 tiles over several Nigerian pins are blank. Keep the last labeled level and scale it.
+      maxzoom: 15,
+      attribution: "Labels © Esri, HERE, Garmin, © OpenStreetMap contributors, and the GIS user community",
+    },
+    openfreemap: {
+      type: "vector" as const,
+      url: "https://tiles.openfreemap.org/planet",
+      attribution: "© OpenFreeMap © OpenStreetMap contributors",
+    },
   },
-  layers: [{ id: "esri", type: "raster" as const, source: "esri" }],
+  layers: [
+    { id: "esri", type: "raster" as const, source: "esri" },
+    {
+      id: "buildings-3d",
+      type: "fill-extrusion" as const,
+      source: "openfreemap",
+      "source-layer": "building",
+      minzoom: 14,
+      filter: ["!=", ["get", "hide_3d"], true],
+      paint: {
+        "fill-extrusion-color": "#e7e5e4",
+        "fill-extrusion-opacity": 0.62,
+        "fill-extrusion-height": ["coalesce", ["get", "render_height"], 6],
+        "fill-extrusion-base": ["coalesce", ["get", "render_min_height"], 0],
+      },
+    },
+    {
+      id: "buildings-outline",
+      type: "line" as const,
+      source: "openfreemap",
+      "source-layer": "building",
+      minzoom: 14,
+      paint: {
+        "line-color": "#f8fafc",
+        "line-width": 0.8,
+        "line-opacity": 0.85,
+      },
+    },
+    {
+      id: "places",
+      type: "raster" as const,
+      source: "places",
+      paint: { "raster-opacity": 0.95 },
+    },
+    {
+      id: "local-places",
+      type: "symbol" as const,
+      source: "openfreemap",
+      "source-layer": "place",
+      minzoom: 10,
+      filter: ["in", ["get", "class"], ["literal", ["city", "town", "village", "suburb", "neighbourhood"]]],
+      layout: {
+        "text-field": ["coalesce", ["get", "name:en"], ["get", "name"]],
+        "text-font": ["Noto Sans Regular"],
+        "text-size": ["interpolate", ["linear"], ["zoom"], 10, 13, 15, 17],
+        "text-padding": 4,
+        "text-max-width": 8,
+      },
+      paint: {
+        "text-color": "#f8fafc",
+        "text-halo-color": "#020617",
+        "text-halo-width": 1.4,
+      },
+    },
+    {
+      id: "road-names",
+      type: "symbol",
+      source: "openfreemap",
+      "source-layer": "transportation_name",
+      minzoom: 13,
+      layout: {
+        "symbol-placement": "line",
+        "text-field": ["coalesce", ["get", "name:en"], ["get", "name"]],
+        "text-font": ["Noto Sans Regular"],
+        "text-size": 16,
+        "text-max-angle": 30,
+      },
+      paint: {
+        "text-color": "#f8fafc",
+        "text-halo-color": "#020617",
+        "text-halo-width": 1.3,
+      },
+    },
+    {
+      id: "region-places",
+      type: "symbol" as const,
+      source: "openfreemap",
+      "source-layer": "place",
+      minzoom: 5,
+      maxzoom: 10,
+      filter: ["==", ["get", "class"], "state"],
+      layout: {
+        "text-field": ["coalesce", ["get", "name:en"], ["get", "name"]],
+        "text-font": ["Noto Sans Regular"],
+        "text-size": 12,
+        "text-transform": "uppercase" as const,
+        "text-letter-spacing": 0.04,
+      },
+      paint: {
+        "text-color": "#e2e8f0",
+        "text-halo-color": "#020617",
+        "text-halo-width": 1.2,
+        "text-opacity": 0.9,
+      },
+    },
+  ],
 };
 
 function emptyCollection(): GeoJSON.FeatureCollection {
