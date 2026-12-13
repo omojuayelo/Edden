@@ -10,6 +10,7 @@ import {
   ShieldAlert,
 } from "lucide-react";
 import Image from "next/image";
+import GuidedTour, { type TourStep } from "@/components/GuidedTour";
 import MapCanvas, { type MapCanvasHandle } from "@/components/MapCanvas";
 import SourcesModal from "@/components/SourcesModal";
 import {
@@ -85,8 +86,15 @@ export default function Platform() {
   const [copied, setCopied] = useState(false);
   const [redesignPreview, setRedesignPreview] = useState(false);
   const [paramsBeforePreview, setParamsBeforePreview] = useState<FacilityParams | null>(null);
+  const [tourOpen, setTourOpen] = useState(false);
+  const [tourStep, setTourStep] = useState<TourStep>(1);
 
   const mixTotal = params ? mixSum(params) : 0;
+  const closeTour = useCallback(() => setTourOpen(false), []);
+  const siteHighlight = tourOpen && (tourStep === 1 || (tourStep === 2 && !(step >= 2 && params && site)) || (tourStep === 3) || (tourStep === 4 && !(step === 4 && result)));
+  const facilityHighlight = tourOpen && tourStep === 2 && step >= 2 && Boolean(params && site);
+  const gateHighlight = tourOpen && tourStep === 4 && step === 4 && Boolean(result);
+  const sourcesHighlight = tourOpen && tourStep === 5;
 
   const selectSite = useCallback(async (next: SiteRecord) => {
     mapRef.current?.cancelPendingClick();
@@ -311,16 +319,38 @@ export default function Platform() {
             </p>
           </div>
         </div>
-        <button
-          type="button"
-          onClick={() => setSourcesOpen(true)}
-          className="glass-panel pointer-events-auto px-3 py-2 font-mono text-[11px] tracking-[0.14em] text-slate-100 hover:bg-white/10"
-        >
-          SOURCES & LIMITATIONS
-        </button>
+        <div className="pointer-events-auto flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              setTourStep(1);
+              setTourOpen(true);
+            }}
+            aria-expanded={tourOpen}
+            aria-controls="guided-tour-card"
+            className="glass-panel px-3 py-2 font-mono text-[11px] tracking-[0.12em] text-emerald-100 hover:bg-emerald-400/10"
+          >
+            Guided Tour
+          </button>
+          <button
+            type="button"
+            data-tour-target="sources"
+            onClick={() => setSourcesOpen(true)}
+            className={`glass-panel px-3 py-2 font-mono text-[11px] tracking-[0.14em] text-slate-100 hover:bg-white/10 ${
+              sourcesHighlight ? "tour-highlight" : ""
+            }`}
+          >
+            SOURCES & LIMITATIONS
+          </button>
+        </div>
       </header>
 
-      <aside className="absolute top-24 left-4 z-20 w-[min(92vw,380px)] max-xl:right-4 max-xl:w-auto">
+      <aside
+        data-tour-target="site"
+        className={`absolute top-24 left-4 z-20 w-[min(92vw,380px)] max-xl:right-4 max-xl:w-auto ${
+          siteHighlight ? "tour-highlight" : ""
+        }`}
+      >
         <div className={`glass-panel flex flex-col overflow-hidden ${step === 4 ? "max-h-[min(42vh,calc(100vh-24rem))] max-xl:max-h-[28vh]" : "max-h-[calc(100vh-8rem)] max-xl:max-h-[34vh]"}`}>
           <div className="hud-scroll min-h-0 flex-1 overflow-y-auto p-4">
           <p className="font-mono text-[11px] tracking-[0.18em] text-slate-400">STEP {step} / 4</p>
@@ -477,7 +507,12 @@ export default function Platform() {
       </aside>
 
       {step >= 2 && params && site && (
-        <aside className="absolute top-24 right-4 z-20 w-[min(92vw,400px)] max-xl:top-[calc(34vh+7.5rem)] max-xl:left-4 max-xl:right-4 max-xl:w-auto">
+        <aside
+          data-tour-target="facility"
+          className={`absolute top-24 right-4 z-20 w-[min(92vw,400px)] max-xl:top-[calc(34vh+7.5rem)] max-xl:left-4 max-xl:right-4 max-xl:w-auto ${
+            facilityHighlight ? "tour-highlight" : ""
+          }`}
+        >
           <div className={`glass-panel hud-scroll overflow-y-auto p-4 ${step === 4 ? "max-h-[min(42vh,calc(100vh-24rem))] max-xl:max-h-[22vh]" : "max-h-[calc(100vh-8rem)] max-xl:max-h-[calc(100vh-34vh-8.5rem)]"}`}>
             <p className="font-mono text-[11px] tracking-[0.18em] text-slate-400">FACILITY PARAMETERS</p>
             <div className="mt-3 space-y-3">
@@ -647,7 +682,10 @@ export default function Platform() {
       {step === 4 && result && site && params && (
         <section
           data-threshold-gate
-          className="absolute bottom-[5.5rem] left-1/2 z-30 flex max-h-[min(22rem,calc(100vh-12rem))] w-[min(34rem,calc(100vw-2rem))] -translate-x-1/2 flex-col overflow-hidden xl:w-[min(36rem,calc(100vw-52rem))] max-xl:max-h-[min(14.5rem,calc(100vh-21.25rem))] max-sm:bottom-[6.5rem] max-sm:max-h-[min(20rem,calc(100vh-28rem))]"
+          data-tour-target="gate"
+          className={`absolute bottom-[5.5rem] left-1/2 z-30 flex max-h-[min(22rem,calc(100vh-12rem))] w-[min(34rem,calc(100vw-2rem))] -translate-x-1/2 flex-col overflow-hidden xl:w-[min(36rem,calc(100vw-52rem))] max-xl:max-h-[min(14.5rem,calc(100vh-21.25rem))] max-sm:bottom-[6.5rem] max-sm:max-h-[min(20rem,calc(100vh-28rem))] ${
+            gateHighlight ? "tour-highlight" : ""
+          }`}
         >
           <div className="glass-panel flex min-h-0 flex-1 flex-col overflow-hidden">
             <div className="shrink-0 p-3 pb-2 max-xl:p-2 max-xl:pb-2">
@@ -814,6 +852,12 @@ export default function Platform() {
         </section>
       )}
 
+      <GuidedTour
+        open={tourOpen}
+        onClose={closeTour}
+        onStepChange={setTourStep}
+        liftAboveGate={step === 4 && Boolean(result)}
+      />
       <SourcesModal open={sourcesOpen} onClose={() => setSourcesOpen(false)} />
     </main>
   );
