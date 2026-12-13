@@ -135,28 +135,6 @@ const STYLE: StyleSpecification = {
         "text-halo-width": 1.3,
       },
     },
-    {
-      id: "region-places",
-      type: "symbol" as const,
-      source: "openfreemap",
-      "source-layer": "place",
-      minzoom: 5,
-      maxzoom: 10,
-      filter: ["==", ["get", "class"], "state"],
-      layout: {
-        "text-field": ["coalesce", ["get", "name:en"], ["get", "name"]],
-        "text-font": ["Noto Sans Regular"],
-        "text-size": 12,
-        "text-transform": "uppercase" as const,
-        "text-letter-spacing": 0.04,
-      },
-      paint: {
-        "text-color": "#e2e8f0",
-        "text-halo-color": "#020617",
-        "text-halo-width": 1.2,
-        "text-opacity": 0.9,
-      },
-    },
   ],
 };
 
